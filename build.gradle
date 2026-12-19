@@ -7,10 +7,6 @@ group = project.maven_group
 
 base { archivesName = 'kingbuilder' }
 
-repositories {
-    maven { url = 'https://maven.fabricmc.net/' }
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
