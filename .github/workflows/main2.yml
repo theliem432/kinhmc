@@ -1,0 +1,93 @@
+name: Build Builder
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Check project
+        run: |
+          echo "=== Project files ==="
+          ls -la
+          echo "=== Gradle files ==="
+          find . -maxdepth 2 -type f \( -name "build.gradle" -o -name "build.gradle.kts" -o -name "settings.gradle" -o -name "gradle.properties" \) -print
+
+      - name: Clean build
+        run: gradle clean build --stacktrace
+
+      - name: List built JARs
+        run: |
+          echo "=== build/libs ==="
+          ls -lah build/libs
+
+      - name: Verify JAR
+        shell: bash
+        run: |
+          set -e
+
+          FOUND=0
+
+          for JAR in build/libs/*.jar; do
+            [ -f "$JAR" ] || continue
+
+            case "$JAR" in
+              *-sources.jar|*-dev.jar)
+                continue
+                ;;
+            esac
+
+            FOUND=1
+
+            echo "Checking: $JAR"
+
+            if ! jar tf "$JAR" | grep -q "fabric.mod.json"; then
+              echo "ERROR: fabric.mod.json not found."
+              exit 1
+            fi
+          done
+
+          if [ "$FOUND" -eq 0 ]; then
+            echo "ERROR: No production JAR found."
+            exit 1
+          fi
+
+          echo "JAR verification passed."
+
+      - name: SHA256
+        run: |
+          sha256sum build/libs/*.jar
+
+      - name: Upload production JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Builder-production
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
+          if-no-files-found: error
