@@ -1,0 +1,26 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+}
+version = project.mod_version
+group = project.maven_group
+
+base { archivesName = 'kingbuilder' }
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation files('libs/malilib-fabric-1.21.11-0.27.20.jar')
+    modImplementation files('libs/litematica-fabric-1.21.11-0.26.16.jar')
+}
+
+loom { splitEnvironmentSourceSets() }
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}

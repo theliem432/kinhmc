@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "kingbuilder",
+  "version": "${version}",
+  "name": "KingBuilder",
+  "description": "Clean-room Smart AutoBuild client for Minecraft 1.21.11.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.kingbuilder.KingBuilderClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "malilib": "0.27.20",
+    "litematica": "0.26.16"
+  },
+  "mixins": [
+    "kingbuilder.mixins.json"
+  ]
+}
