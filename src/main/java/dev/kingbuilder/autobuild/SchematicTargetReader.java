@@ -26,7 +26,7 @@ public final class SchematicTargetReader {
         for (SubRegionPlacement region : placement.getAllSubRegionsPlacements()) {
             if (!region.isEnabled()) continue;
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(region.getName());
-            BlockPos size = container.getSize().asBlockPos();
+            BlockPos size = new BlockPos(container.getSize().getX(), container.getSize().getY(), container.getSize().getZ());
             BlockPos origin = region.getPos();
             Rotation rotation = region.getRotation();
             Mirror mirror = region.getMirror();
