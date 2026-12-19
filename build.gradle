@@ -15,8 +15,6 @@ dependencies {
     modImplementation files('libs/litematica-fabric-1.21.11-0.26.16.jar')
 }
 
-loom { splitEnvironmentSourceSets() }
-
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
 }
