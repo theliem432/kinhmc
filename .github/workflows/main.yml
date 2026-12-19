@@ -26,8 +26,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.14.3
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
 
       - name: Check project
         shell: bash
@@ -54,30 +56,22 @@ jobs:
         run: |
           set -euo pipefail
           FOUND=0
-
           for JAR in build/libs/*.jar; do
             [ -f "$JAR" ] || continue
-
             case "$JAR" in
-              *-sources.jar|*-dev.jar)
-                continue
-                ;;
+              *-sources.jar|*-dev.jar) continue ;;
             esac
-
             FOUND=1
             echo "Checking: $JAR"
-
-            if ! jar tf "$JAR" | grep -q 'fabric.mod.json'; then
+            jar tf "$JAR" | grep -q 'fabric.mod.json' || {
               echo "ERROR: fabric.mod.json not found in $JAR"
               exit 1
-            fi
+            }
           done
-
-          if [ "$FOUND" -eq 0 ]; then
+          [ "$FOUND" -eq 1 ] || {
             echo "ERROR: No production JAR found."
             exit 1
-          fi
-
+          }
           echo "JAR verification passed."
 
       - name: SHA256
