@@ -34,7 +34,12 @@ public final class KingBuilderScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        // Do not call Screen.renderBackground() here. On Minecraft 1.21.11
+        // it can trigger the frame blur pass, which is already handled by
+        // the screen rendering pipeline. Calling it from this custom screen
+        // can result in "Can only blur once per frame".
+        graphics.fill(0, 0, this.width, this.height, 0xC0101010);
+
         graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 78, 0xFFFFFF);
         graphics.drawCenteredString(this.font, Component.literal(
             "State: " + builder.state() + " | Remaining: " + builder.remaining() + " | Temp: " + builder.temporaryCount()),
