@@ -23,8 +23,8 @@ public final class PathPlanner {
         int maxX = Math.max(s.getX(), g.getX()) + radius;
         int minZ = Math.min(s.getZ(), g.getZ()) - radius;
         int maxZ = Math.max(s.getZ(), g.getZ()) + radius;
-        int minY = Math.max(level.getMinBuildHeight(), Math.min(s.getY(), g.getY()) - vertical);
-        int maxY = Math.min(level.getMaxBuildHeight() - 1, Math.max(s.getY(), g.getY()) + vertical);
+        int minY = Math.max(level.dimensionType().minY(), Math.min(s.getY(), g.getY()) - vertical);
+        int maxY = Math.min(level.dimensionType().minY() + level.dimensionType().height() - 1, Math.max(s.getY(), g.getY()) + vertical);
 
         while (!open.isEmpty()) {
             Node n = open.poll();
